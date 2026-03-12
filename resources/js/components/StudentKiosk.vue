@@ -3,6 +3,9 @@
     <header class="kiosk-header">
       <img src="/Logo2025.png" alt="UPHSL" class="kiosk-logo" />
       <div class="kiosk-title">University of Perpetual Help System Laguna — Kiosk</div>
+      <div class="speech-indicators" role="status" aria-live="polite">
+        <button class="speech-indicator" :class="{ available: ttsSupported }" @click="showSpeechDiagnostics" title="Text-to-speech status">TTS: <span v-if="ttsSupported">OK</span><span v-else>—</span></button>
+      </div>
     </header>
 
     <main class="kiosk-main" :class="{ 'kiosk-active': !showScreensaver }" :aria-hidden="showScreensaver">
@@ -18,6 +21,7 @@
           <div class="bubble">
             <div class="role">{{ m.role === 'user' ? 'You' : 'Assistant' }}</div>
             <div class="text">{{ m.text }}</div>
+            <button v-if="m.role === 'ai' && ttsSupported" class="play-msg" @click="speak(m.text)" aria-label="Play message">▶</button>
           </div>
         </div>
       </div>
@@ -35,12 +39,25 @@
           @blur="onTextareaBlur"
         ></textarea>
 
+        <!-- STT removed temporarily -->
+
+        <button
+          class="tts-btn"
+          :class="{ enabled: ttsEnabled }"
+          :disabled="showScreensaver || !ttsSupported"
+          @click="toggleTts"
+          :aria-pressed="ttsEnabled"
+          title="Toggle text-to-speech for assistant responses"
+        >
+          <svg v-if="!ttsEnabled" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 9V5a3 3 0 0 0-3-3H9a3 3 0 0 0-3 3v14l4-2h2a3 3 0 0 0 3-3v-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg v-else xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 9V5a3 3 0 0 0-3-3H9a3 3 0 0 0-3 3v14l4-2h2a3 3 0 0 0 3-3v-3" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 8v8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
         <button
           class="ask-btn"
           :disabled="showScreensaver || loading || !question.trim()"
           @click="submit"
-          :aria-label="loading ? 'Thinking' : 'Send'
-        ">
+          :aria-label="loading ? 'Thinking' : 'Send'">
           <svg v-if="!loading" class="send-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <path d="M22 2L11 13" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M22 2l-7 20-4-9-9-4 20-7z" stroke-linecap="round" stroke-linejoin="round"/>
@@ -129,6 +146,11 @@ const toastVisible = ref(false)
 const IDLE_TIMEOUT = 30000 // 30s
 const decorRef = ref(null)
 
+// TTS state
+const ttsEnabled = ref(false)
+const ttsSupported = ref(false)
+
+
 function pushMessage(role, text) {
   messages.value.push({ role, text })
   nextTick(() => {
@@ -137,6 +159,10 @@ function pushMessage(role, text) {
     if (el) {
 el.scrollTop = el.scrollHeight
 }
+    // auto-speak assistant messages when enabled
+    if (role === 'ai' && ttsEnabled.value && ttsSupported.value) {
+      speak(text)
+    }
   })
 }
 
@@ -350,6 +376,10 @@ onMounted(() => {
   // start idle timer
   resetIdleTimer()
   updateBodyInert(showScreensaver.value)
+  // detect TTS availability (guard for SSR)
+  try {
+    ttsSupported.value = typeof window !== 'undefined' && 'speechSynthesis' in window
+  } catch (e) {}
   // listen for user activity to reset timer
   window.addEventListener('mousemove', activityHandler)
   window.addEventListener('keydown', activityHandler)
@@ -385,6 +415,42 @@ function updateBodyInert(enable) {
   } catch (e) {
     // ignore in non-browser environments
   }
+}
+
+// (Speech-to-text temporarily removed)
+
+function toggleTts() {
+  if (!ttsSupported.value) return
+  ttsEnabled.value = !ttsEnabled.value
+  showTransientToast(ttsEnabled.value ? 'TTS enabled' : 'TTS disabled')
+}
+
+function speak(text) {
+  try {
+    if (!ttsSupported.value) return
+    const synth = window.speechSynthesis
+    if (!synth) return
+    // cancel any ongoing speech
+    if (synth.speaking) synth.cancel()
+    const u = new SpeechSynthesisUtterance(text)
+    u.lang = 'en-US'
+    u.rate = 1
+    u.pitch = 1
+    // pick a default voice if available
+    const voices = synth.getVoices()
+    if (voices && voices.length) {
+      // prefer English female voice when available
+      u.voice = voices.find(v => /en|english/i.test(v.lang) && /female/i.test(v.name)) || voices[0]
+    }
+    synth.speak(u)
+  } catch (e) {
+    console.warn('TTS failed', e)
+  }
+}
+
+function showSpeechDiagnostics() {
+  const tts = ttsSupported.value ? 'available' : 'unavailable'
+  showTransientToast(`TTS: ${tts}`, 4000)
 }
 
 function showTransientToast(msg, ms = 3000) {
@@ -676,4 +742,24 @@ function showTransientToast(msg, ms = 3000) {
   font-weight: 700;
   opacity: 0.98;
 }
+
+.mic-btn, .tts-btn {
+}
+.mic-btn.recording { background: rgba(255, 100, 100, 0.12); border-color: rgba(255,80,80,0.18) }
+.tts-btn {
+  background: transparent;
+  border: 1px solid rgba(2,10,28,0.06);
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.tts-btn.enabled { background: rgba(100, 200, 255, 0.06); border-color: rgba(28,77,161,0.12) }
+.play-msg { margin-left:8px; background:transparent; border:none; color:var(--primary,#1c4da1); font-weight:800; cursor:pointer }
+.speech-indicators { margin-left: 12px; display:flex; gap:6px; align-items:center }
+.speech-indicator { background: transparent; border: none; color: #fff; font-weight:700; padding:6px 8px; border-radius:8px; cursor:pointer }
+.speech-indicator.available { color: #cdeffd; }
 </style>
