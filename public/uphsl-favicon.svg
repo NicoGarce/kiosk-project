@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Square SVG favicon that centers the PNG logo and keeps a transparent background -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="100%" height="100%" fill="transparent"/>
+  <image x="0" y="0" width="64" height="64" xlink:href="/Logo2025.png" preserveAspectRatio="xMidYMid meet" />
+</svg>
