@@ -3,19 +3,20 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\AppSetting;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 
 class SettingsController extends Controller
 {
     public function show()
     {
-        if (!auth()->user() || !auth()->user()->is_admin) {
+        if (! auth()->user() || ! auth()->user()->is_admin) {
             return response()->json(['message' => 'Forbidden'], 403);
         }
         $row = AppSetting::where('key', 'openai_api_key')->first();
         $has = $row && $row->value;
+
         return response()->json([
             'has_api_key' => (bool) $has,
         ]);
@@ -23,7 +24,7 @@ class SettingsController extends Controller
 
     public function store(Request $request)
     {
-        if (!auth()->user() || !auth()->user()->is_admin) {
+        if (! auth()->user() || ! auth()->user()->is_admin) {
             return response()->json(['message' => 'Forbidden'], 403);
         }
         $request->validate(['api_key' => 'nullable|string']);
@@ -35,6 +36,7 @@ class SettingsController extends Controller
             $row->value = null;
         }
         $row->save();
+
         return response()->json(['ok' => true]);
     }
 
@@ -42,7 +44,13 @@ class SettingsController extends Controller
     public static function getDecryptedApiKey()
     {
         $row = AppSetting::where('key', 'openai_api_key')->first();
-        if (!$row || !$row->value) return null;
-        try { return Crypt::decryptString($row->value); } catch (\Throwable $e) { return null; }
+        if (! $row || ! $row->value) {
+            return null;
+        }
+        try {
+            return Crypt::decryptString($row->value);
+        } catch (\Throwable $e) {
+            return null;
+        }
     }
 }

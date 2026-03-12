@@ -109,8 +109,8 @@
 </template>
 
 <script setup>
-import { ref, nextTick, onMounted, onUnmounted, watch } from 'vue'
 import axios from 'axios'
+import { ref, nextTick, onMounted, onUnmounted, watch } from 'vue'
 import VirtualKeyboard from './VirtualKeyboard.vue'
 
 const question = ref('')
@@ -133,13 +133,19 @@ function pushMessage(role, text) {
   messages.value.push({ role, text })
   nextTick(() => {
     const el = chatRef.value
-    if (el) el.scrollTop = el.scrollHeight
+
+    if (el) {
+el.scrollTop = el.scrollHeight
+}
   })
 }
 
 async function submit() {
   const q = question.value.trim()
-  if (!q) return
+
+  if (!q) {
+return
+}
 
   pushMessage('user', q)
   question.value = ''
@@ -158,7 +164,9 @@ async function submit() {
 
 function focusInput() {
   nextTick(() => {
-    if (textareaRef.value) textareaRef.value.focus()
+    if (textareaRef.value) {
+textareaRef.value.focus()
+}
   })
 }
 
@@ -167,11 +175,15 @@ function onTextareaBlur() {
   setTimeout(() => {
     try {
       const vk = vkRef.value
+
       // if focus moved into the virtual keyboard, keep it open
-      if (vk && vk.contains && vk.contains(document.activeElement)) return
+      if (vk && vk.contains && vk.contains(document.activeElement)) {
+return
+}
     } catch (e) {
       // ignore
     }
+
     showKeyboard.value = false
   }, 150)
 }
@@ -180,13 +192,17 @@ function ensureComposerVisible() {
   nextTick(() => {
     try {
       const ta = textareaRef.value
+
       if (ta && ta.scrollIntoView) {
         // center/end ensures textarea is visible above the on-screen keyboard
         ta.scrollIntoView({ behavior: 'smooth', block: 'end' })
       }
+
       // on some mobile browsers, scrolling the body to bottom helps
       setTimeout(() => {
-        try { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }) } catch (e) {}
+        try {
+ window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }) 
+} catch (e) {}
       }, 160)
     } catch (e) {
       // ignore
@@ -202,10 +218,13 @@ function onTextareaFocus() {
 
 function insertAtCursor(text) {
   const ta = textareaRef.value
+
   if (!ta) {
     question.value += text
+
     return
   }
+
   const start = ta.selectionStart || 0
   const end = ta.selectionEnd || 0
   const before = question.value.slice(0, start)
@@ -224,12 +243,16 @@ function handleVKInput(ch) {
 
 function handleVKBackspace() {
   const ta = textareaRef.value
+
   if (!ta) {
     question.value = question.value.slice(0, -1)
+
     return
   }
+
   const start = ta.selectionStart || 0
   const end = ta.selectionEnd || 0
+
   if (start === end && start > 0) {
     question.value = question.value.slice(0, start - 1) + question.value.slice(end)
     nextTick(() => ta.setSelectionRange(start - 1, start - 1))
@@ -237,6 +260,7 @@ function handleVKBackspace() {
     question.value = question.value.slice(0, start) + question.value.slice(end)
     nextTick(() => ta.setSelectionRange(start, start))
   }
+
   nextTick(() => ta.focus())
 }
 
@@ -252,10 +276,13 @@ function enterKiosk() {
     // hide any pending toast
     toastVisible.value = false
   }
+
   showScreensaver.value = false
   updateBodyInert(false)
   nextTick(() => {
-    if (textareaRef.value) textareaRef.value.focus()
+    if (textareaRef.value) {
+textareaRef.value.focus()
+}
   })
   resetIdleTimer()
 }
@@ -263,11 +290,13 @@ function enterKiosk() {
 function showScreensaverNow() {
   showScreensaver.value = true
   updateBodyInert(true)
+
   // schedule clearing after a short grace period so accidental triggers don't lose session immediately
   if (clearTimer) {
     clearTimeout(clearTimer)
     clearTimer = null
   }
+
   // only schedule a clear if there is something to clear
   if (messages.value && messages.value.length > 0) {
     clearTimer = setTimeout(() => {
@@ -281,7 +310,10 @@ function showScreensaverNow() {
 }
 
 function resetIdleTimer() {
-  if (idleTimer) clearTimeout(idleTimer)
+  if (idleTimer) {
+clearTimeout(idleTimer)
+}
+
   idleTimer = setTimeout(() => {
     showScreensaverNow()
   }, IDLE_TIMEOUT)
@@ -289,7 +321,10 @@ function resetIdleTimer() {
 
 function activityHandler() {
   // don't override when screensaver is visible
-  if (showScreensaver.value) return
+  if (showScreensaver.value) {
+return
+}
+
   resetIdleTimer()
 }
 
@@ -329,8 +364,14 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  if (idleTimer) clearTimeout(idleTimer)
-  if (clearTimer) clearTimeout(clearTimer)
+  if (idleTimer) {
+clearTimeout(idleTimer)
+}
+
+  if (clearTimer) {
+clearTimeout(clearTimer)
+}
+
   window.removeEventListener('mousemove', activityHandler)
   window.removeEventListener('keydown', activityHandler)
   window.removeEventListener('touchstart', activityHandler)

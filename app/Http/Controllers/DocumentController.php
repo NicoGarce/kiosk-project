@@ -55,6 +55,7 @@ class DocumentController extends Controller
         }
 
         $document->delete();
+
         return response()->json(null, 204);
     }
 }

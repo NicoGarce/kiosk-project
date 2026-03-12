@@ -56,8 +56,10 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
 import axios from 'axios'
+import { ref, computed, onMounted } from 'vue'
+import { Button } from '@/components/ui/button'
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import {
   Dialog,
   DialogTrigger,
@@ -68,9 +70,7 @@ import {
   DialogDescription,
   DialogClose,
 } from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 
 const faqs = ref([])
 const search = ref('')
@@ -96,32 +96,49 @@ function openEdit(faq) {
 }
 
 async function saveFaq() {
-  if (!newFaq.value.question.trim() || !newFaq.value.answer.trim()) return
+  if (!newFaq.value.question.trim() || !newFaq.value.answer.trim()) {
+return
+}
+
   addingFaq.value = true
+
   try {
     if (editingId.value) {
       const res = await axios.put(`/api/faqs/${editingId.value}`, newFaq.value)
       const idx = faqs.value.findIndex(f => f.id === editingId.value)
-      if (idx !== -1) faqs.value.splice(idx, 1, res.data)
+
+      if (idx !== -1) {
+faqs.value.splice(idx, 1, res.data)
+}
     } else {
       const res = await axios.post('/api/faqs', newFaq.value)
       faqs.value.unshift(res.data)
     }
+
     closeModal()
-  } catch (e) { console.error(e) }
-  finally { addingFaq.value = false }
+  } catch (e) {
+ console.error(e) 
+} finally {
+ addingFaq.value = false 
+}
 }
 
 async function loadFaqs() {
   try {
     const res = await axios.get('/api/faqs')
     faqs.value = res.data
-  } catch (e) { console.error(e) }
+  } catch (e) {
+ console.error(e) 
+}
 }
 
 async function addFaq() {
-  if (!newFaq.value.question.trim() || !newFaq.value.answer.trim()) return
+  if (!newFaq.value.question.trim() || !newFaq.value.answer.trim()) {
+return
+}
+
   addingFaq.value = true
+
   try {
     const payload = {
       question: newFaq.value.question,
@@ -131,21 +148,33 @@ async function addFaq() {
     const res = await axios.post('/api/faqs', payload)
     faqs.value.unshift(res.data)
     newFaq.value = { question: '', answer: '', keywords: '' }
-  } catch (e) { console.error(e) }
-  finally { addingFaq.value = false }
+  } catch (e) {
+ console.error(e) 
+} finally {
+ addingFaq.value = false 
+}
 }
 
 async function removeFaq(id) {
-  if (!confirm('Delete this FAQ?')) return
+  if (!confirm('Delete this FAQ?')) {
+return
+}
+
   try {
     await axios.delete(`/api/faqs/${id}`)
     faqs.value = faqs.value.filter(f => f.id !== id)
-  } catch (e) { console.error(e) }
+  } catch (e) {
+ console.error(e) 
+}
 }
 
 const filteredFaqs = computed(() => {
   const q = search.value.trim().toLowerCase()
-  if (!q) return faqs.value
+
+  if (!q) {
+return faqs.value
+}
+
   return faqs.value.filter(f => (f.question + ' ' + (f.keywords||'') + ' ' + f.answer).toLowerCase().includes(q))
 })
 

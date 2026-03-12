@@ -1,10 +1,15 @@
 <?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\FAQController;
-use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\AIController;
+use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\FAQController;
+use App\Http\Middleware\ForceJson;
+use App\Models\User;
+use Illuminate\Http\Middleware\HandleCors;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -17,8 +22,8 @@ use App\Http\Controllers\AIController;
 */
 
 Route::middleware([
-    \Illuminate\Http\Middleware\HandleCors::class,
-    \App\Http\Middleware\ForceJson::class,
+    HandleCors::class,
+    ForceJson::class,
 ])->group(function () {
     // Example health check for the frontend
     Route::get('/ping', function (Request $request) {
@@ -43,10 +48,10 @@ Route::middleware([
     // Basic user management for admin UI (requires auth)
     Route::middleware('auth')->group(function () {
         Route::get('/users', function () {
-            return \App\Models\User::select('id','name','email','is_admin','created_at')->get();
+            return User::select('id', 'name', 'email', 'is_admin', 'created_at')->get();
         });
 
-        Route::post('/users', function (\Illuminate\Http\Request $r) {
+        Route::post('/users', function (Request $r) {
             $data = $r->validate([
                 'name' => 'required|string|max:255',
                 'email' => 'required|email|unique:users,email',
@@ -54,14 +59,14 @@ Route::middleware([
                 'is_admin' => 'sometimes|boolean',
             ]);
 
-            $u = \App\Models\User::create([
+            $u = User::create([
                 'name' => $data['name'],
                 'email' => $data['email'],
-                'password' => \Illuminate\Support\Facades\Hash::make($data['password']),
+                'password' => Hash::make($data['password']),
                 'is_admin' => $data['is_admin'] ?? false,
             ]);
 
-            return response()->json($u->only(['id','name','email','is_admin','created_at']));
+            return response()->json($u->only(['id', 'name', 'email', 'is_admin', 'created_at']));
         });
 
         Route::delete('/users/{id}', function ($id) {
@@ -70,12 +75,13 @@ Route::middleware([
                 return response()->json(['message' => 'Forbidden'], 403);
             }
 
-            $u = \App\Models\User::findOrFail($id);
+            $u = User::findOrFail($id);
             // prevent deleting the current authenticated user
             if (auth()->id() === (int) $u->id) {
                 return response()->json(['message' => 'Cannot delete yourself'], 422);
             }
             $u->delete();
+
             return response()->json(['ok' => true]);
         });
 
@@ -85,13 +91,14 @@ Route::middleware([
                 return response()->json(['message' => 'Forbidden'], 403);
             }
 
-            $u = \App\Models\User::findOrFail($id);
-            $u->is_admin = !$u->is_admin;
+            $u = User::findOrFail($id);
+            $u->is_admin = ! $u->is_admin;
             $u->save();
+
             return response()->json($u);
         });
         // Admin settings (store / retrieve API keys)
-        Route::get('/admin/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'show']);
-        Route::post('/admin/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'store']);
+        Route::get('/admin/settings', [SettingsController::class, 'show']);
+        Route::post('/admin/settings', [SettingsController::class, 'store']);
     });
 });

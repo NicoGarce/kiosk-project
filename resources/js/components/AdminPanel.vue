@@ -82,8 +82,8 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
 import axios from 'axios'
+import { ref, onMounted, computed } from 'vue'
 import AccountsPanel from './AccountsPanel.vue'
 
 const faqs = ref([])
@@ -107,7 +107,10 @@ function showToast(msg = '', ms = 2500) {
 }
 
 function storageUrl(path) {
-  if (!path) return '#'
+  if (!path) {
+return '#'
+}
+
   // files stored with public disk; path is like uploads/xxx.pdf
   return `/storage/${path}`
 }
@@ -122,8 +125,12 @@ async function loadFaqs() {
 }
 
 async function addFaq() {
-  if (!newFaq.value.question.trim() || !newFaq.value.answer.trim()) return
+  if (!newFaq.value.question.trim() || !newFaq.value.answer.trim()) {
+return
+}
+
   addingFaq.value = true
+
   try {
     const payload = {
       question: newFaq.value.question,
@@ -142,25 +149,42 @@ async function addFaq() {
 }
 
 async function removeFaq(id) {
-  if (!confirm('Delete this FAQ?')) return
+  if (!confirm('Delete this FAQ?')) {
+return
+}
+
   try {
     await axios.delete(`/api/faqs/${id}`)
     faqs.value = faqs.value.filter(f => f.id !== id)
     showToast('FAQ deleted')
-  } catch (e) { console.error(e) }
+  } catch (e) {
+ console.error(e) 
+}
 }
 
 async function loadDocs() {
   try {
     const res = await axios.get('/api/documents')
     documents.value = res.data
-  } catch (e) { console.error(e) }
+  } catch (e) {
+ console.error(e) 
+}
 }
 
 async function uploadDocument() {
   const file = fileInput.value?.files?.[0]
-  if (!file) { alert('Select a PDF file'); return }
-  if (!newDoc.value.title.trim()) { alert('Enter a title'); return }
+
+  if (!file) {
+ alert('Select a PDF file');
+
+ return 
+}
+
+  if (!newDoc.value.title.trim()) {
+ alert('Enter a title');
+
+ return 
+}
 
   uploading.value = true
   const fd = new FormData()
@@ -173,19 +197,31 @@ async function uploadDocument() {
     })
     documents.value.unshift(res.data)
     newDoc.value.title = ''
-    if (fileInput.value) fileInput.value.value = null
+
+    if (fileInput.value) {
+fileInput.value.value = null
+}
+
     showToast('Document uploaded')
-  } catch (e) { console.error(e) }
-  finally { uploading.value = false }
+  } catch (e) {
+ console.error(e) 
+} finally {
+ uploading.value = false 
+}
 }
 
 async function removeDoc(id) {
-  if (!confirm('Delete this document?')) return
+  if (!confirm('Delete this document?')) {
+return
+}
+
   try {
     await axios.delete(`/api/documents/${id}`)
     documents.value = documents.value.filter(d => d.id !== id)
     showToast('Document deleted')
-  } catch (e) { console.error(e) }
+  } catch (e) {
+ console.error(e) 
+}
 }
 
 onMounted(() => {
@@ -195,13 +231,21 @@ onMounted(() => {
 
 const filteredFaqs = computed(() => {
   const q = search.value.trim().toLowerCase()
-  if (!q) return faqs.value
+
+  if (!q) {
+return faqs.value
+}
+
   return faqs.value.filter(f => (f.question+ ' ' + (f.keywords||'') + ' ' + f.answer).toLowerCase().includes(q))
 })
 
 const filteredDocs = computed(() => {
   const q = search.value.trim().toLowerCase()
-  if (!q) return documents.value
+
+  if (!q) {
+return documents.value
+}
+
   return documents.value.filter(d => (d.title || '').toLowerCase().includes(q))
 })
 </script>

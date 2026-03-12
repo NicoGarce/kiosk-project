@@ -73,14 +73,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
 import { usePage } from '@inertiajs/vue3'
-import AppLayout from '@/layouts/AppLayout.vue'
 import axios from 'axios'
-import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog'
+import { ref, onMounted, computed } from 'vue'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import AppLayout from '@/layouts/AppLayout.vue'
 // deleted DeleteUser usage; using inline delete action
 
 const breadcrumbs = [{ title: 'Accounts' }]
@@ -97,47 +97,72 @@ async function load() {
   try {
     const res = await axios.get('/api/users')
     users.value = res.data
-  } catch (e) { console.error(e) }
-  finally { loading.value = false }
+  } catch (e) {
+ console.error(e) 
+} finally {
+ loading.value = false 
+}
 }
 
 async function toggleAdmin(u) {
   try {
     const res = await axios.post(`/api/users/${u.id}/toggle-admin`)
     Object.assign(u, res.data)
-  } catch (e) { console.error(e); alert('Failed') }
+  } catch (e) {
+ console.error(e); alert('Failed') 
+}
 }
 
 async function createUser() {
-  if (!form.value.name || !form.value.email || !form.value.password) { alert('Fill name, email, password'); return }
+  if (!form.value.name || !form.value.email || !form.value.password) {
+ alert('Fill name, email, password');
+
+ return 
+}
+
   creating.value = true
+
   try {
     const res = await axios.post('/api/users', form.value)
     users.value.unshift(res.data)
     form.value = { name: '', email: '', password: '', is_admin: false }
     isOpen.value = false
-  } catch (e) { console.error(e); alert(e?.response?.data?.message || 'Failed to create user') }
-  finally { creating.value = false }
+  } catch (e) {
+ console.error(e); alert(e?.response?.data?.message || 'Failed to create user') 
+} finally {
+ creating.value = false 
+}
 }
 
-function closeModal() { isOpen.value = false }
+function closeModal() {
+ isOpen.value = false 
+}
 
 async function onUserDeleted(user) {
   users.value = users.value.filter(u => u.id !== user.id)
 }
 
 async function deleteUser(u) {
-  if (!confirm(`Delete ${u.email}?`)) return
+  if (!confirm(`Delete ${u.email}?`)) {
+return
+}
+
   try {
     await axios.delete(`/api/users/${u.id}`)
     users.value = users.value.filter(x => x.id !== u.id)
     alert('Deleted')
-  } catch (e) { console.error(e); alert(e?.response?.data?.message || 'Failed to delete') }
+  } catch (e) {
+ console.error(e); alert(e?.response?.data?.message || 'Failed to delete') 
+}
 }
 
 const filteredUsers = computed(() => {
   const q = search.value.trim().toLowerCase()
-  if (!q) return users.value
+
+  if (!q) {
+return users.value
+}
+
   return users.value.filter(u => ((u.name || '') + ' ' + (u.email || '')).toLowerCase().includes(q))
 })
 

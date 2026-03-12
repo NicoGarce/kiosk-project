@@ -35,12 +35,28 @@ const numericBase = [
 
 function buildRows() {
   const base = mode.value === 'alpha' ? alphaBase : numericBase
+
   return base.map(row => row.map(k => {
-    if (k === 'SHIFT') return { label: 'SHIFT', control: true, action: 'shift' }
-    if (k === 'BACK') return { label: '⌫', control: true, action: 'backspace' }
-    if (k === 'ENTER') return { label: 'Enter', wide: true, control: true, action: 'enter' }
-    if (k === 'space') return { label: 'Space', wide: true, control: true, action: 'space' }
-    if (k === '123' || k === 'ABC' || k === '#+=') return { label: k, control: true, action: 'mode' }
+    if (k === 'SHIFT') {
+return { label: 'SHIFT', control: true, action: 'shift' }
+}
+
+    if (k === 'BACK') {
+return { label: '⌫', control: true, action: 'backspace' }
+}
+
+    if (k === 'ENTER') {
+return { label: 'Enter', wide: true, control: true, action: 'enter' }
+}
+
+    if (k === 'space') {
+return { label: 'Space', wide: true, control: true, action: 'space' }
+}
+
+    if (k === '123' || k === 'ABC' || k === '#+=') {
+return { label: k, control: true, action: 'mode' }
+}
+
     return { label: (mode.value === 'alpha' && shift.value) ? k.toUpperCase() : k, value: (mode.value === 'alpha' && shift.value) ? k.toUpperCase() : k }
   }))
 }
@@ -55,20 +71,28 @@ function onPress(key) {
   if (key.action === 'shift') {
     shift.value = !shift.value
     refresh()
+
     return
   }
+
   if (key.action === 'backspace') {
     emit('backspace')
+
     return
   }
+
   if (key.action === 'enter') {
     emit('enter')
+
     return
   }
+
   if (key.action === 'space') {
     emit('input', ' ')
+
     return
   }
+
   if (key.action === 'mode') {
     // toggle between modes: numeric <-> alpha (ABC)
     if (mode.value === 'alpha') {
@@ -78,11 +102,15 @@ function onPress(key) {
     } else {
       mode.value = 'alpha'
     }
+
     refresh()
+
     return
   }
+
   if (key.value) {
     emit('input', key.value)
+
     // if shift was active, turn off after a key press (behavior like mobile)
     if (shift.value) {
       shift.value = false

@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Faq;
+use Illuminate\Http\Request;
 
 class AIController extends Controller
 {
@@ -46,9 +46,9 @@ class AIController extends Controller
     protected function callAI(string $question): string
     {
         // Example context to send to AI service
-        $context = "You are a university kiosk assistant that answers student questions.";
+        $context = 'You are a university kiosk assistant that answers student questions.';
 
         // TODO: implement actual API call. For now, return a placeholder response.
-        return "[AI placeholder answer for: ]" . $question;
+        return '[AI placeholder answer for: ]'.$question;
     }
 }

@@ -8,9 +8,9 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 import axios from 'axios'
+import { computed } from 'vue'
 
 const page = usePage()
 const user = computed(() => {
@@ -22,7 +22,9 @@ async function logout() {
   try {
     await axios.post('/logout')
     window.location.href = '/login'
-  } catch (e) { console.error(e) }
+  } catch (e) {
+ console.error(e) 
+}
 }
 </script>
 

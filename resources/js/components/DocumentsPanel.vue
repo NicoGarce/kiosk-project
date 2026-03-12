@@ -57,12 +57,12 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
 import axios from 'axios'
-import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog'
+import { ref, computed, onMounted } from 'vue'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
 
 const documents = ref([])
 const search = ref('')
@@ -73,7 +73,10 @@ const fileName = ref('')
 const isOpen = ref(false)
 
 function storageUrl(path) {
-  if (!path) return '#'
+  if (!path) {
+return '#'
+}
+
   return `/storage/${path}`
 }
 
@@ -81,13 +84,25 @@ async function loadDocs() {
   try {
     const res = await axios.get('/api/documents')
     documents.value = res.data
-  } catch (e) { console.error(e) }
+  } catch (e) {
+ console.error(e) 
+}
 }
 
 async function uploadDocument() {
   const file = fileInput.value?.files?.[0]
-  if (!file) { alert('Select a PDF file'); return }
-  if (!newDoc.value.title.trim()) { alert('Enter a title'); return }
+
+  if (!file) {
+ alert('Select a PDF file');
+
+ return 
+}
+
+  if (!newDoc.value.title.trim()) {
+ alert('Enter a title');
+
+ return 
+}
 
   uploading.value = true
   const fd = new FormData()
@@ -98,10 +113,17 @@ async function uploadDocument() {
     const res = await axios.post('/api/documents/upload', fd, { headers: { 'Content-Type': 'multipart/form-data' } })
     documents.value.unshift(res.data)
     newDoc.value.title = ''
-    if (fileInput.value) fileInput.value.value = null
+
+    if (fileInput.value) {
+fileInput.value.value = null
+}
+
     fileName.value = ''
-  } catch (e) { console.error(e) }
-  finally { uploading.value = false }
+  } catch (e) {
+ console.error(e) 
+} finally {
+ uploading.value = false 
+}
 }
 
 function onFileChange(e) {
@@ -115,16 +137,25 @@ function closeModal() {
 }
 
 async function removeDoc(id) {
-  if (!confirm('Delete this document?')) return
+  if (!confirm('Delete this document?')) {
+return
+}
+
   try {
     await axios.delete(`/api/documents/${id}`)
     documents.value = documents.value.filter(d => d.id !== id)
-  } catch (e) { console.error(e) }
+  } catch (e) {
+ console.error(e) 
+}
 }
 
 const filteredDocs = computed(() => {
   const q = search.value.trim().toLowerCase()
-  if (!q) return documents.value
+
+  if (!q) {
+return documents.value
+}
+
   return documents.value.filter(d => (d.title || '').toLowerCase().includes(q))
 })
 
@@ -132,7 +163,11 @@ onMounted(loadDocs)
 
 function resetDoc() {
   newDoc.value.title = ''
-  if (fileInput.value) fileInput.value.value = null
+
+  if (fileInput.value) {
+fileInput.value.value = null
+}
+
   fileName.value = ''
 }
 </script>

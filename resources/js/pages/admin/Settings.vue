@@ -25,9 +25,9 @@
 </template>
 
 <script setup>
+import axios from 'axios'
 import { ref, onMounted } from 'vue'
 import AppLayout from '@/layouts/AppLayout.vue'
-import axios from 'axios'
 
 const breadcrumbs = [{ title: 'API Settings' }]
 
@@ -37,28 +37,42 @@ const saving = ref(false)
 async function load() {
   try {
     const res = await axios.get('/api/admin/settings')
+
     // only indicate presence; not returning the value
-    if (res.data?.has_api_key) apiKey.value = '' // leave empty; admin can replace
-  } catch (e) { console.error(e) }
+    if (res.data?.has_api_key) {
+apiKey.value = ''
+} // leave empty; admin can replace
+  } catch (e) {
+ console.error(e) 
+}
 }
 
 async function save() {
   saving.value = true
+
   try {
     await axios.post('/api/admin/settings', { api_key: apiKey.value || null })
     alert('API key saved')
     apiKey.value = ''
     await load()
-  } catch (e) { console.error(e); alert('Save failed') }
-  finally { saving.value = false }
+  } catch (e) {
+ console.error(e); alert('Save failed') 
+} finally {
+ saving.value = false 
+}
 }
 
 async function clearKey() {
-  if (!confirm('Clear saved API key?')) return
+  if (!confirm('Clear saved API key?')) {
+return
+}
+
   try {
     await axios.post('/api/admin/settings', { api_key: null })
     alert('Cleared')
-  } catch (e) { console.error(e); alert('Failed') }
+  } catch (e) {
+ console.error(e); alert('Failed') 
+}
 }
 
 onMounted(load)

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Faq;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class FAQController extends Controller
@@ -11,6 +12,7 @@ class FAQController extends Controller
     {
         return response()->json(Faq::all());
     }
+
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -20,6 +22,7 @@ class FAQController extends Controller
         ]);
 
         $faq = Faq::create($data);
+
         return response()->json($faq, 201);
     }
 
@@ -36,6 +39,7 @@ class FAQController extends Controller
 
         $faq = Faq::findOrFail($id);
         $faq->update($data);
+
         return response()->json($faq);
     }
 
@@ -43,12 +47,13 @@ class FAQController extends Controller
      * Delete a FAQ by id.
      *
      * @param  int  $id
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function destroy($id)
     {
         $faq = Faq::findOrFail($id);
         $faq->delete();
+
         return response()->json(null, 204);
     }
 }

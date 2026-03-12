@@ -21,8 +21,8 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
 import axios from 'axios'
+import { ref, onMounted } from 'vue'
 
 const users = ref([])
 
@@ -30,14 +30,18 @@ async function load() {
   try {
     const res = await axios.get('/api/users')
     users.value = res.data
-  } catch (e) { console.error(e) }
+  } catch (e) {
+ console.error(e) 
+}
 }
 
 async function toggleAdmin(u) {
   try {
     await axios.post(`/api/users/${u.id}/toggle-admin`)
     u.is_admin = !u.is_admin
-  } catch (e) { console.error(e) }
+  } catch (e) {
+ console.error(e) 
+}
 }
 
 onMounted(load)

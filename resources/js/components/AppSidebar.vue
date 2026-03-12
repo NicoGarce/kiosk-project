@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { LayoutGrid, FileText, File, Cpu, User } from 'lucide-vue-next';
-import AppLogo from '@/components/AppLogo.vue';
 import { usePage } from '@inertiajs/vue3'
+import { LayoutGrid, FileText, File, Cpu, User } from 'lucide-vue-next';
 import { computed } from 'vue'
+import AppLogo from '@/components/AppLogo.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
 import {
@@ -50,6 +50,7 @@ const mainNavItems = computed<NavItem[]>(() => {
     }
 
     items.push({ title: 'AI Assistant', href: '/admin/ai', icon: Cpu })
+
     return items
 })
 
@@ -57,8 +58,10 @@ const mainNavItems = computed<NavItem[]>(() => {
 // const page = usePage()  -- already defined above
 const isAdminRoute = computed(() => {
     const inertiaUrl = (page.url || '')
+
     try {
         const path = inertiaUrl || (typeof window !== 'undefined' ? window.location.pathname : '')
+
         return path.startsWith('/admin') || path.startsWith('/dashboard') || path.startsWith('/settings')
     } catch (e) {
         return false

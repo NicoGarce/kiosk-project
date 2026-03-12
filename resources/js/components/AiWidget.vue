@@ -23,11 +23,11 @@
 </template>
 
 <script setup>
-import { ref, nextTick } from 'vue'
 import axios from 'axios'
+import { ref, nextTick } from 'vue'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Card, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
 
 const question = ref('')
 const messages = ref([])
@@ -35,12 +35,16 @@ const loading = ref(false)
 const chatArea = ref(null)
 
 async function sendMessage() {
-  if (!question.value.trim()) return
+  if (!question.value.trim()) {
+return
+}
+
   const text = question.value.trim()
   messages.value.push({ role: 'user', text })
   question.value = ''
   loading.value = true
   scrollToBottom()
+
   try {
     const res = await axios.post('/api/ask-ai', { question: text })
     const answer = res.data.answer ?? JSON.stringify(res.data)
@@ -61,9 +65,14 @@ function clear() {
 }
 
 function scrollToBottom() {
-  if (!chatArea.value) return
+  if (!chatArea.value) {
+return
+}
+
   setTimeout(() => {
-    try { chatArea.value.scrollTop = chatArea.value.scrollHeight } catch (e) {}
+    try {
+ chatArea.value.scrollTop = chatArea.value.scrollHeight 
+} catch (e) {}
   }, 50)
 }
 </script>

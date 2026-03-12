@@ -4,8 +4,10 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -45,11 +47,11 @@ class FortifyServiceProvider extends ServiceProvider
             $login = $request->input('email');
             $password = $request->input('password');
 
-            $user = \App\Models\User::where('email', $login)
+            $user = User::where('email', $login)
                 ->orWhere('name', $login)
                 ->first();
 
-            if ($user && \Illuminate\Support\Facades\Hash::check($password, $user->password)) {
+            if ($user && Hash::check($password, $user->password)) {
                 return $user;
             }
 
